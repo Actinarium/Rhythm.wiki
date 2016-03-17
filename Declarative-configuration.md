@@ -193,4 +193,6 @@ keyline | guide
 every | step
 from | gravity
 
+The reason for changes: better semantics (e.g. `grid-lines every=8dp from=top` vs `grid-lines gravity=top step=8dp`) and better accuracy when using auto-complete from Material Cue app (since we don't have three keywords starting with "g" anymore).
+
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
