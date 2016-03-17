@@ -1,8 +1,6 @@
 > At the moment this documentation applies to [Material Cue][mcue-store] only.  
 > Rhythm docs will be added later — for now use the sample as a reference.
 
-> Doc in progress
-
 ## Configuration syntax
 
 In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
@@ -64,7 +62,7 @@ Parameter | Value | Default | Explanation
 `limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
 `offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
 
-**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `step`th pixel, regardless of `thickness`. This means, if there`s an aligned view, the grid lines will overdraw it on the top and on the left, but touch on the bottom and the right.  
+**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `step`th pixel, regardless of `thickness`. This means, if there's an aligned view, the grid lines will overdraw it on the top and on the left, but touch on the bottom and the right.  
 You can adjust this with an appropriate `offset`.
 
 #### Examples
@@ -123,7 +121,53 @@ keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
 
 ### `inset`
 
+A layer-group that insets the bounds for nested layers. Used to set margins for grid lines, often combined with `fill` to draw solid rectangles.  
+Clips and translates nested layers unless specified otherwise.
+
+Parameter | Value | Default | Explanation
+--- | --- | --- | ---
+`left` | `{dimen}|{%}` | `0` <br> (unspecified) | Inset distance from the left, absolute or as percent of parent
+`right` | `{dimen}|{%}` | `0` <br> (unspecified) | Inset distance from the right
+`top` | `{dimen}|{%}` | `0` <br> (unspecified) | From the top
+`bottom` | `{dimen}|{%}` | `0` <br> (unspecified) | The bottom
+`width` | `{dimen}|{%}` | unspecified | Desired width, absolute or as percent of parent
+`height` | `{dimen}|{%}` | unspecified | Desired height, absolute or as percent of parent
+`no-clip` | `{boolean}` | {false} | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another.
+`clip-only` | `{boolean}` | {false} | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`.
+
+**Heads up!** If `width` or `height` are specified, they take priority over inset dimensions.  
+If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
+Same for height: if `height` and `bottom` are explicitly specified, `top` is determined from those, otherwise if `height` and `top` are present, `bottom` is ignored.
+
+#### Examples
+
+56-to-72 dip region (Avatar margin)
+```
+inset left=56dp width=16dp
+ fill
+```
+
+8 dip card margins (left and right)
+```
+inset width=8dp
+ fill
+inset right=0 width=8dp
+ fill
+```
+
+16 dip wide gutter in the center
+```
+inset left=50% no-clip
+ inset left=-8dp width=16dp
+  fill
+```
+
 ### `fill`
 
+Fills current bounds with solid color. Usually nested within inset.
+
+Parameter | Value | Default | Explanation
+--- | --- | --- | ---
+`color` | `{color}` | taken from settings | Solid fill color, usually translucent
 
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
