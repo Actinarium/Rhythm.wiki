@@ -1,5 +1,5 @@
-> At the moment this documentation applies to [Material Cue][mcue-store] only.  
-> Rhythm docs will be added later — for now use the sample as a reference.
+> This documentation is targeted for [Material Cue][mcue-store], although most of it also applies to Rhythm.
+> [Click here](#differences-with-rhythm) to learn the differences between Material Cue and the last released version of Rhythm (0.9.5)
 
 ## Table of contents
 
@@ -10,6 +10,7 @@
   * [keyline](#keyline)
   * [inset](#inset)
   * [fill](#fill)
+* [Differences with Rhythm](#differences-with-rhythm)
 
 ## Configuration syntax
 
@@ -179,5 +180,17 @@ Fills current bounds with solid color. Usually nested within inset.
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 `color` | `{color}` | taken from settings | Solid fill color, usually translucent
+
+## Differences with Rhythm
+
+Material Cue uses unreleased version of Rhythm, which introduces some DSL changes that [the last released version](https://github.com/Actinarium/Rhythm/releases/tag/v0.9.5) of Rhythm doesn't yet have.
+
+The differences are very few:
+
+Material Cue / <br> Rhythm future | Rhythm 0.9.5
+--- | ---
+keyline | guide
+every | step
+from | gravity
 
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
