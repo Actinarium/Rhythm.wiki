@@ -1,6 +1,16 @@
 > At the moment this documentation applies to [Material Cue][mcue-store] only.  
 > Rhythm docs will be added later — for now use the sample as a reference.
 
+## Table of contents
+
+* [Configuration syntax](#configuration-syntax)
+* [Parameter types](#parameter-types)
+* [Spec layers](#spec-layers)
+  * [grid-lines](#grid-lines)
+  * [keyline](#keyline)
+  * [inset](#inset)
+  * [fill](#fill)
+
 ## Configuration syntax
 
 In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
