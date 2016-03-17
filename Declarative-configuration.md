@@ -36,8 +36,9 @@ Example:
 ```
 inset left=16dp right=16dp           // inset is a layer group
  grid-lines every=8dp from=top       // nested under inset
-  grid-lines every=8dp from=left     // also nested under inset, because grid-lines is not a layer group
-keyline distance=16dp from=top       // not nested
+ keyline distance=16dp from=bottom   // so is this one
+  grid-lines every=8dp from=left     // and so is this one, because keyline is not a layer group
+keyline distance=16dp from=top       // not nested - inset's sibling
 ```
 
 Failing to conform with this syntax may silently result in undefined behavior.
