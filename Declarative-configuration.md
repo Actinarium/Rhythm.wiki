@@ -1,6 +1,8 @@
 > At the moment this documentation applies to [Material Cue][mcue-store] only.  
 > Rhythm docs will be added later — for now use the sample as a reference.
 
+> Doc in progress
+
 ## Configuration syntax
 
 In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
@@ -11,7 +13,7 @@ There must be no empty lines within one overlay config.
 2. The syntax of each line is as follows:  
 `{layer-type} {param1}={value1} {param2}={value2} {param3}={value3} ...`  
 where `{layer-type}` is one of supported spec layers, and `{param}`s are specific for each layer type.  
-Unknown parameters are ignored.
+The order of parameters doesn't matter. Unknown parameters are ignored.
 
 3. There must be no spaces within `{param}={value}` pair.  
 Pairs must be separated with at least one space.
@@ -19,7 +21,7 @@ Pairs must be separated with at least one space.
 4. Sometimes param value can be omitted — in this case, `{param}` is identical to `{param}=true`.  
 This can be used as a shorthand for boolean parameters that are `false` by default.
 
-5. Nested layers must be indented with spaces relative to their _layer groups_.  
+5. Nested layers must be indented with spaces relative to their **layer groups**.  
 At the moment the only layer group is `inset`.  
 Example:  
 ```
@@ -31,11 +33,93 @@ keyline distance=16dp from=top       // not nested
 
 Failing to conform with this syntax may silently result in undefined behavior.
 
+## Parameter types
+
+Here are parameter value types as they're used throughout this documentation
+
+Type | Explanation | Examples
+--- | --- | ---
+`{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `1px`, `0`
+`{%}` | Percent of parent. <br> **Note:** only integers at the moment; support for floats coming soon. | `50%`, `25%`
+`{edge}` | One of the four screen edges. <br> **Note:** RTL support coming soon. | `top`, `bottom`, `left`, `right`
+`{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). | `#80FF8800`, `#0088FF`, `white`
+`{int}` | Integer number | `1`, `4`
+`{float}` | Floating-point number in decimal notation | `1.618`, `2`, `.5`
+`{boolean}` | Logical value, a "checkbox". | `true`, `false`
+
 ## Spec layers
+
+Below are currently supported spec layers and their parameters. Mandatory parameters are written in **`bold`**.
 
 ### `grid-lines`
 
+A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge.
+
+Parameter | Value | Default | Explanation
+--- | --- | --- | ---
+**`every`** | `{dimen}` | — | Step of the grid
+**`from`** | `{edge}` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
+`color` | `{color}` | taken from settings | Line color
+`thickness` | `{dimen}` | `1px` | Line thickness
+`limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
+`offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
+
+**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `step`th pixel, regardless of `thickness`. This means, if there`s an aligned view, the grid lines will overdraw it on the top and on the left, but touch on the bottom and the right.  
+You can adjust this with an appropriate `offset`.
+
+#### Examples
+
+Typography grid
+```
+grid-lines every=4dp from=top
+```
+
+Standard grid
+```
+grid-lines every=8dp from=top
+grid-lines every=8dp from=left
+```
+
+16dp-wide zebra stripes
+```
+grid-lines every=32dp from=top color=black
+grid-lines every=32dp from=top color=white offset=16dp 
+```
+
+4 lines on each side
+```
+grid-lines every=8dp from=left limit=4
+grid-lines every=8dp from=right limit=4
+```
+
 ### `keyline`
+
+A single accentuated line at the specified distance from the specified edge.
+
+Parameter | Value | Default | Explanation
+--- | --- | --- | ---
+**`distance`** | `{dimen}` | — | Distance from the specified edge
+**`from`** | `{edge}` | — | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline.
+`color` | `{color}` | taken from settings | Line color
+`thickness` | `{dimen}` | `3px` | Line thickness
+`outside` | `{boolean}` | `false` | Specify this flag for the keyline to face away from the edge. <br> You can simply write `outside` without value
+
+**Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
+If you need an outside-facing keyline, add `outside` param to the config
+
+#### Examples
+
+Standard keylines (mobile)
+```
+keyline distance=16dp from=left
+keyline distance=72dp from=left
+keyline distance=16dp from=right
+```
+
+Avatar margin simulated with keyline
+```
+keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
+```
 
 ### `inset`
 
