@@ -1,4 +1,4 @@
-> This documentation is targeted for [Material Cue][mcue-store], although most of it also applies to Rhythm.
+> This documentation is targeted for [Material Cue][mcue-store], although most of it also applies to Rhythm.  
 > [Click here](#differences-with-rhythm) to learn the differences between Material Cue and the last released version of Rhythm (0.9.5)
 
 ## Table of contents
