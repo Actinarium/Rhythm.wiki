@@ -137,12 +137,12 @@ Clips and translates nested layers unless specified otherwise.
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
-`left` | `{dimen}|{%}` | `0` <br> (unspecified) | Inset distance from the left, absolute or as percent of parent
-`right` | `{dimen}|{%}` | `0` <br> (unspecified) | Inset distance from the right
-`top` | `{dimen}|{%}` | `0` <br> (unspecified) | From the top
-`bottom` | `{dimen}|{%}` | `0` <br> (unspecified) | The bottom
-`width` | `{dimen}|{%}` | unspecified | Desired width, absolute or as percent of parent
-`height` | `{dimen}|{%}` | unspecified | Desired height, absolute or as percent of parent
+`left` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | Inset distance from the left, absolute or as percent of parent
+`right` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | Inset distance from the right
+`top` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | From the top
+`bottom` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | The bottom
+`width` | `{dimen}`<br>`{%}` | unspecified | Desired width, absolute or as percent of parent
+`height` | `{dimen}`<br>`{%}` | unspecified | Desired height, absolute or as percent of parent
 `no-clip` | `{boolean}` | {false} | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another.
 `clip-only` | `{boolean}` | {false} | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`.
 
