@@ -92,8 +92,8 @@ grid-lines every=8dp from=left
 
 16dp-wide zebra stripes
 ```
-grid-lines every=32dp from=top color=black
-grid-lines every=32dp from=top color=white offset=16dp 
+grid-lines every=32dp from=top thickness=16dp color=black
+grid-lines every=32dp from=top thickness=16dp color=white offset=16dp 
 ```
 
 4 lines on each side
