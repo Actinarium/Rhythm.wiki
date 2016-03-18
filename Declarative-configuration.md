@@ -17,7 +17,8 @@
 In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
 
 1. Each spec layer is configured on a separate line.  
-There must be no empty lines within one overlay config.
+There must be no empty lines within one overlay config.  
+Layer order matters: they are drawn in the order from the first line to the last, overdrawing and possibly occluding previously drawn layers.
 
 2. The syntax of each line is as follows:  
 `{layer-type} {param1}={value1} {param2}={value2} {param3}={value3} ...`  
