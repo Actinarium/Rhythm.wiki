@@ -144,7 +144,7 @@ Parameter | Value | Default | Explanation
 **`ratio`** | `{int}:{int}` | — | Aspect ratio in form of `{x}:{y}`, e.g. `16:9`
 `color` | `{color}` | default keyline color | Line and label fill color
 `text-color` | `{color}` | `#C0FFFFFF` | Label text color
-`text-size` | `{dimen}` | 12sp | Label text size
+`text-size` | `{dimen}` | `12sp` | Label text size
 `thickness` | `{dimen}` | `1dp` | Line thickness
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
@@ -176,8 +176,8 @@ Parameter | Value | Default | Explanation
 `bottom` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | The bottom
 `width` | `{dimen}`<br>`{%}` | unspecified | Desired width, absolute or as percent of parent
 `height` | `{dimen}`<br>`{%}` | unspecified | Desired height, absolute or as percent of parent
-`no-clip` | `{boolean}` | {false} | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another.
-`clip-only` | `{boolean}` | {false} | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`.
+`no-clip` | `{boolean}` | false | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another.
+`clip-only` | `{boolean}` | false | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`.
 
 **Heads up!** If `width` or `height` are specified, they take priority over inset dimensions.  
 If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
