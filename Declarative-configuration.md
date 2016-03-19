@@ -8,6 +8,7 @@
 * [Spec layers](#spec-layers)
   * [grid-lines](#grid-lines)
   * [keyline](#keyline)
+  * [ratio-keyline](#ratio-keyline)
   * [inset](#inset)
   * [fill](#fill)
 * [Differences with Rhythm](#differences-with-rhythm)
@@ -70,7 +71,7 @@ Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`every`** | `{dimen}` | — | Step of the grid
 **`from`** | `{edge}` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
-`color` | `{color}` | taken from settings | Line color
+`color` | `{color}` | default grid color | Line color
 `thickness` | `{dimen}` | `1px` | Line thickness
 `limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
 `offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
@@ -111,12 +112,42 @@ Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`distance`** | `{dimen}` | — | Distance from the specified edge
 **`from`** | `{edge}` | — | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline.
-`color` | `{color}` | taken from settings | Line color
-`thickness` | `{dimen}` | `3px` | Line thickness
+`color` | `{color}` | default keyline color | Line color
+`thickness` | `{dimen}` | `1dp` | Line thickness
 `outside` | `{boolean}` | `false` | Specify this flag for the keyline to face away from the edge. <br> You can simply write `outside` without value
 
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
 If you need an outside-facing keyline, add `outside` param to the config
+
+#### Examples
+
+Standard keylines (mobile)
+```
+keyline distance=16dp from=left
+keyline distance=72dp from=left
+keyline distance=16dp from=right
+```
+
+Avatar margin simulated with keyline
+```
+keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
+```
+
+### `ratio-keyline`
+
+A single horizontal keyline whose distance from the top is calculated from the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle. As of now, the keyline is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
+
+**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters may change. Use with caution in custom overlays.
+
+Parameter | Value | Default | Explanation
+--- | --- | --- | ---
+**`ratio`** | `{int}:{int}` | — | Aspect ratio in form of `{x}:{y}`, e.g. `16:9`
+`color` | `{color}` | default keyline color | Line and label fill color
+`text-color` | `{color}` | `#C0FFFFFF` | Label text color
+`text-size` | `{dimen}` | 12sp | Label text size
+`thickness` | `{dimen}` | `1dp` | Line thickness
+
+**Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
 
 #### Examples
 
@@ -181,7 +212,7 @@ Fills current bounds with solid color. Usually nested within inset.
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
-`color` | `{color}` | taken from settings | Solid fill color, usually translucent
+`color` | `{color}` | default fill color | Solid fill color, usually translucent
 
 ## Differences with Rhythm
 
