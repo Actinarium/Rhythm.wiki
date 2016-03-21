@@ -43,7 +43,7 @@ inset left=16dp right=16dp           // inset is a layer group
 keyline distance=16dp from=top       // not nested - inset's sibling
 ```
 
-Failing to conform with this syntax may silently result in undefined behavior.
+Failing to conform with these rules may silently result in undefined behavior.
 
 ## Parameter types
 
