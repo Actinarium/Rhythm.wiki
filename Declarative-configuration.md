@@ -132,6 +132,7 @@ Avatar margin simulated with keyline
 ```
 keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
 ```
+(identical to `keyline distance=72dp from=left color=#4000FFFF thickness=16dp` without `outside` flag)
 
 ### `ratio-keyline`
 
