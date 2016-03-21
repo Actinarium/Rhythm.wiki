@@ -69,7 +69,7 @@ A layer of horizontal **or** vertical repeating lines, which repeat at a fixed s
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
-**`every`** | `{dimen}` | — | Step of the grid
+**`step`** | `{dimen}` | — | Step of the grid
 **`from`** | `{edge}` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
 `color` | `{color}` | default grid color | Grid lines color
 `thickness` | `{dimen}` | `1px` | Grid lines thickness
@@ -83,25 +83,25 @@ You can adjust this with an appropriate `offset`.
 
 Typography grid
 ```
-grid-lines every=4dp from=top
+grid-lines step=4dp from=top
 ```
 
 Standard grid
 ```
-grid-lines every=8dp from=top
-grid-lines every=8dp from=left
+grid-lines step=8dp from=top
+grid-lines step=8dp from=left
 ```
 
 16dp-wide zebra stripes
 ```
-grid-lines every=32dp from=top thickness=16dp color=black
-grid-lines every=32dp from=top thickness=16dp color=white offset=16dp 
+grid-lines step=32dp from=top thickness=16dp color=black
+grid-lines step=32dp from=top thickness=16dp color=white offset=16dp 
 ```
 
 4 lines on each side
 ```
-grid-lines every=8dp from=left limit=4
-grid-lines every=8dp from=right limit=4
+grid-lines step=8dp from=left limit=4
+grid-lines step=8dp from=right limit=4
 ```
 
 ### `keyline`
@@ -220,7 +220,6 @@ The differences are very few:
 Material Cue / <br> Rhythm future | Rhythm 0.9.5
 --- | ---
 keyline | guide
-every | step
 from | gravity
 
 The reason for changes: better semantics (e.g. `grid-lines every=8dp from=top` vs `grid-lines gravity=top step=8dp`) and better accuracy when using auto-complete from Material Cue app (since we don't have three keywords starting with "g" anymore).
