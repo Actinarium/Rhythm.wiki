@@ -61,7 +61,7 @@ Type | Explanation | Examples
 
 ## Spec layers
 
-Below are currently supported spec layers and their parameters. Mandatory parameters are written in **`bold`**.
+Below are currently supported spec layers and their parameters. Mandatory parameters are written in **`bold`**. For most layers default colors are configured globally via settings.
 
 ### `grid-lines`
 
@@ -71,8 +71,8 @@ Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`every`** | `{dimen}` | — | Step of the grid
 **`from`** | `{edge}` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
-`color` | `{color}` | default grid color | Line color
-`thickness` | `{dimen}` | `1px` | Line thickness
+`color` | `{color}` | default grid color | Grid lines color
+`thickness` | `{dimen}` | `1px` | Grid lines thickness
 `limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
 `offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
 
@@ -112,8 +112,8 @@ Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`distance`** | `{dimen}` | — | Distance from the specified edge
 **`from`** | `{edge}` | — | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline.
-`color` | `{color}` | default keyline color | Line color
-`thickness` | `{dimen}` | `1dp` | Line thickness
+`color` | `{color}` | default keyline color | Keyline color
+`thickness` | `{dimen}` | `1dp` | Keyline thickness
 `outside` | `{boolean}` | `false` | Specify this flag for the keyline to face away from the edge. <br> You can simply write `outside` without value
 
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
@@ -140,23 +140,23 @@ A single horizontal keyline whose distance from the top is calculated from the w
 
 **Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters will change. Use with caution in custom overlays.
 
-As of now, the keyline has a fixed thickness of 1dp, fixed label text size of 12dp, and is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
+As of now, the keyline label has is always 12dp high, 24dp wide, has 10dp font that shrinks if not fitting, and is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`ratio`** | `{int}:{int}` | — | Aspect ratio in form of `{x}:{y}`, e.g. `16:9`
-`color` | `{color}` | default keyline color | Line and label fill color
+`thickness` | `{dimen}` | `1dp` | Keyline thickness
+`color` | `{color}` | default ratio keyline color | Keyline and label fill color
 `text-color` | `{color}` | `#C0FFFFFF` | Label text color
 ~~`text-size`~~ | ~~`{dimen}`~~ | ~~`12sp`~~ | ~~Label text size~~
-~~`thickness`~~ | ~~`{dimen}`~~ | ~~`1dp`~~ | ~~Line thickness~~
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
 
 #### Examples
 
-Ratio keylines like [here](http://material-design.storage.googleapis.com/publish/material_v_4/material_ext_publish/0B6Okdz75tqQsS1RKNFQtdy1sYkU/layout_metrics_ratiokeylines2.png):
+Ratio keylines almost like [here](http://material-design.storage.googleapis.com/publish/material_v_4/material_ext_publish/0B6Okdz75tqQsS1RKNFQtdy1sYkU/layout_metrics_ratiokeylines2.png):
 ```
-ratio-keyline ratio=3:2 color=#3F51B5 text-color=white
+ratio-keyline ratio=3:2
 ratio-keyline ratio=1:1 color=#3F51B5 text-color=white
 ```
 
