@@ -1,6 +1,8 @@
 > This documentation is targeted for [Material Cue][mcue-store], although most of it applies to Rhythm as well.  
 > [Click here](#differences-with-rhythm) to learn the differences between Material Cue and the last released version of Rhythm (0.9.5)
 
+> Doc in progress. Here be images.
+
 ## Table of contents
 
 * [Configuration syntax](#configuration-syntax)
@@ -217,11 +219,11 @@ Material Cue uses unreleased version of Rhythm, which introduces some DSL change
 
 The differences are very few:
 
-Material Cue / <br> Rhythm future | Rhythm 0.9.5
+Rhythm 0.9.5 | Material Cue
 --- | ---
-keyline | guide
-from | gravity
+guide | keyline
+gravity | from
 
-The reason for changes: better semantics (e.g. `grid-lines every=8dp from=top` vs `grid-lines gravity=top step=8dp`) and better accuracy when using auto-complete from Material Cue app (since we don't have three keywords starting with "g" anymore).
+The main reason behind changes: easier for auto-complete (fewer words that start similarly).
 
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
