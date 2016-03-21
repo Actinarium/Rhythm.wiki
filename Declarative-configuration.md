@@ -135,32 +135,28 @@ keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
 
 ### `ratio-keyline`
 
-A single horizontal keyline whose distance from the top is calculated from the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle. As of now, the keyline is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
+A single horizontal keyline whose distance from the top is calculated from the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle.
 
-**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters may change. Use with caution in custom overlays.
+**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters will change. Use with caution in custom overlays.
+
+As of now, the keyline has a fixed thickness of 1dp, fixed label text size of 12dp, and is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 **`ratio`** | `{int}:{int}` | — | Aspect ratio in form of `{x}:{y}`, e.g. `16:9`
 `color` | `{color}` | default keyline color | Line and label fill color
 `text-color` | `{color}` | `#C0FFFFFF` | Label text color
-`text-size` | `{dimen}` | `12sp` | Label text size
-`thickness` | `{dimen}` | `1dp` | Line thickness
+~~`text-size`~~ | ~~`{dimen}`~~ | ~~`12sp`~~ | ~~Label text size~~
+~~`thickness`~~ | ~~`{dimen}`~~ | ~~`1dp`~~ | ~~Line thickness~~
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
 
 #### Examples
 
-Standard keylines (mobile)
+Ratio keylines like [here](http://material-design.storage.googleapis.com/publish/material_v_4/material_ext_publish/0B6Okdz75tqQsS1RKNFQtdy1sYkU/layout_metrics_ratiokeylines2.png):
 ```
-keyline distance=16dp from=left
-keyline distance=72dp from=left
-keyline distance=16dp from=right
-```
-
-Avatar margin simulated with keyline
-```
-keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
+ratio-keyline ratio=3:2 color=#3F51B5 text-color=white
+ratio-keyline ratio=1:1 color=#3F51B5 text-color=white
 ```
 
 ### `inset`
