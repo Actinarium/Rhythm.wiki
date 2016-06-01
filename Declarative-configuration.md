@@ -66,7 +66,7 @@ Type | Explanation | Examples
 Below are currently supported spec layers and their parameters. Mandatory parameters are written in **`bold`**. For most layers default colors are configured globally via settings.
 
 ### `grid-lines`
-[[/images/rhythm_yes.svg|alt=Works in Rhythm]][[/images/mcue_yes.svg|alt=Works in Material Cue]]
+[[blob/master/images/rhythm_yes.svg|alt=Works in Rhythm]][[blob/master/images/mcue_yes.svg|alt=Works in Material Cue]]
 
 A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge.
 
