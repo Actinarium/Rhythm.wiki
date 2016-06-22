@@ -1,6 +1,6 @@
 > **In a nutshell:**
 >
-> [Rhythm][rhythm] is a library for rendering overlay drawables. It’s free and **very flexible**, but requires quite a bit of coding.
+> [Rhythm][rhythm] is a library for rendering overlay drawables. It’s free and **very flexible**, but requires quite a bit of coding to integrate.
 >
 > [Material Cue][mcue] is a standalone app that draws a system-wide overlay over all other apps. It is **super easy** to use and more flexible than similar apps. It is based on Rhythm and uses the same syntax for declaring custom overlays.
 
