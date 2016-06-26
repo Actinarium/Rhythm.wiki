@@ -1,7 +1,10 @@
-> This documentation is targeted for [Material Cue][mcue-store], although most of it applies to Rhythm as well.  
-> [Click here](#differences-with-rhythm) to learn the differences between Material Cue and the last released version of Rhythm (0.9.5)
+## Overview
 
-> Doc in progress. Here be images.
+This page documents the syntax of configuration sheets (“Rhythm <abbr title="Domain-specific language">DSL</abbr>”) used for declaring overlays in Rhythm and Material Cue.
+
+> **TL'DR:** [Sample configuration](https://github.com/Actinarium/Rhythm/blob/master/sample/src/main/res/raw/overlay_config)
+
+The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
 
 ## Table of contents
 
@@ -13,7 +16,76 @@
   * [ratio-keyline](#ratio-keyline)
   * [inset](#inset)
   * [fill](#fill)
-* [Differences with Rhythm](#differences-with-rhythm)
+
+## Configuration syntax
+
+Rhythm DSL was designed to be human-readable and easy to process by mobile devices. It has familiar syntax that follows simple rules.
+
+### General rules
+
+1. The configuration is processed line by line, top to bottom.
+   
+2. Each declaration (variable, layer etc) must be on a separate line.  
+   Multiple declarations per line are not allowed.
+   
+3. Lines starting with `//` are comments; they are ignored.  
+   End-of-line comments are not supported.
+
+4. Empty lines in a [configuration sheet](#configuration-sheet) are used to separate overlays.
+   Within individual overlays (e.g. in Material Cue) empty lines have no special meaning and will be ignored.  
+   
+5. Lines starting with `@` are evaluated as [variable declarations](#variables).
+
+6. Lines starting with `#` are evaluated as [metadata](#metadata) (specifically, overlay title).
+
+7. Otherwise the line will be evaluated as a [layer declaration](#layers).
+
+Example:
+```
+// A layer with title "Sample layer"
+# Sample layer
+// This is a variable
+@margin=16dp
+// These are two layers each drawing a keyline
+keyline distance=@margin from=left
+keyline distance=@margin from=right
+```
+
+### Configuration sheet
+
+> This section is for Rhythm only
+
+The configuration sheet is a piece of text data (usually a text file in `/src/res/raw` folder) that contains configuration for one or more overlays and [can be inflated](https://github.com/Actinarium/Rhythm#rhythm-core) into `RhythmOverlay` objects.
+
+It has a following structure:
+
+1. Common configuration.  
+   Here you can declare global [variables](#variables), which will be shared by all overlays.  
+   Comments and empty lines are permitted within this block and will be ignored.
+   
+   Common configuration block is terminated when an [overlay title](#metadata) or a [layer declaration](#layers) is encountered.
+
+2. Overlay blocks.  
+
+### Layers
+
+// todo
+
+### Variables
+
+// todo
+
+#### Magic variables
+
+// todo
+
+### Metadata
+
+// todo
+
+---
+> Updating doc in progress
+---
 
 ## Configuration syntax
 
@@ -214,17 +286,6 @@ Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 `color` | `{color}` | default fill color | Solid fill color, usually translucent
 
-## Differences with Rhythm
-
-Material Cue uses unreleased version of Rhythm, which introduces some DSL changes that [the last released version](https://github.com/Actinarium/Rhythm/releases/tag/v0.9.5) of Rhythm doesn't yet have.
-
-The differences are very few:
-
-Rhythm 0.9.5 | Material Cue
---- | ---
-guide | keyline
-gravity | from
-
-The main reason behind changes: easier for auto-complete (fewer words that start similarly).
+### `columns`
 
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
