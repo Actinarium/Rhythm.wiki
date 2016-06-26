@@ -11,11 +11,11 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
 * [Configuration syntax](#configuration-syntax)
   * [General rules](#general-rules)
   * [Configuration sheet (Rhythm only)](#configuration-sheet)
-  * [Layers](#layers)
+  * [Layers](#layers)    
+    * [Argument types](#argument-types)
   * [Variables](#variables)
     * [Magic variables](#magic-variables)
   * [Metadata](#metadata)
-* [Parameter types](#parameter-types)
 * [Spec layers](#spec-layers)
   * [grid-lines](#grid-lines)
   * [keyline](#keyline)
@@ -75,8 +75,6 @@ It has a following structure:
 
 **Don't start the first overlay block with variable declaration.** As said before, everything before the first title or layer declaration is attributed to common configuration, therefore this variable will be treated as global. If you want to use local variables in the first overlay block, you should first specify a title (possibly an empty one):
 
-
-
 <table>
 <thead>
 <tr><th>Don’t</th><th>Do</th></tr>
@@ -114,10 +112,24 @@ keyline distance=@margin from=right
 </tbody>
 </table>
 
-
 ### Layers
 
 // todo
+
+#### Argument types
+
+Different layer arguments accept values of different types (see docs on individual [layers](#spec-layers)). In the docs these types are indicated as follows:
+
+Type | Explanation | Examples
+--- | --- | ---
+`{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `1px`, `0`
+`{%}` | Percent of parent. <br> **Note:** only integers are supported at the moment. | `50%`, `25%`
+`{edge}` | One of the four screen edges. <br> RTL properties coming later. | `top`, `bottom`, `left`, `right`
+`{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). | `#80FF8800`, `#0088FF`, `white`
+`{int}` | Integer number | `1`, `4`
+`{boolean}` | Logical value, used as a flag | `true`, `false`
+`{gravity}` | One or more gravity flags identical to `android:gravity` | `top`, `end`, `left|center_vertical`
+
 
 ### Variables
 
@@ -167,85 +179,31 @@ keyline distance=16dp from=top       // not nested - inset's sibling
 
 Failing to conform with these rules may silently result in undefined behavior.
 
-## Parameter types
-
-Here are parameter value types as they're used throughout this documentation
-
-Type | Explanation | Examples
---- | --- | ---
-`{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `1px`, `0`
-`{%}` | Percent of parent. <br> **Note:** only integers at the moment; support for floats coming soon. | `50%`, `25%`
-`{edge}` | One of the four screen edges. <br> **Note:** RTL support coming soon. | `top`, `bottom`, `left`, `right`
-`{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). | `#80FF8800`, `#0088FF`, `white`
-`{int}` | Integer number | `1`, `4`
-`{float}` | Floating-point number in decimal notation | `1.618`, `2`, `.5`
-`{boolean}` | Logical value, a "checkbox". | `true`, `false`
-
 ## Spec layers
 
-Below are currently supported spec layers and their parameters. Mandatory parameters are written in **`bold`**. For most layers default colors are configured globally via settings.
+Below are the layers Rhythm and Material Cue support out of the box. Mandatory parameters are written in **`bold`**. Documentation on creating custom layers will be added [here](Extending Rhythm). All examples have been moved to a separate [examples page](Overlay examples). Additional info can be found in [Javadocs](http://actinarium.github.io/Rhythm/javadoc/rhythm/index.html?com/actinarium/rhythm/layer/package-frame.html) for individual layer classes.
 
 ### `grid-lines`
-[[/blob/master/images/rhythm_yes.svg|alt=Works in Rhythm]][[/blob/master/images/mcue_yes.svg|alt=Works in Material Cue]]
 
 A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge.
 
-Parameter | Value | Default | Explanation
---- | --- | --- | ---
-**`step`** | `{dimen}` | — | Step of the grid
-**`from`** | `{edge}` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
-`color` | `{color}` | default grid color | Grid lines color
-`thickness` | `{dimen}` | `1px` | Grid lines thickness
-`limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
-`offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
+#### Usage
+**`grid-lines step={dimen} from={edge}`**` color={color} thickness={dimen} limit={int} offset={dimen}`
 
-**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `(step * i)`-th pixel, regardless of `thickness`, or whether they are left- or right-, top- or bottom-aligned:
+Parameter | Rhythm default | Explanation
+--- | --- | ---
+`step` | — | Step of the grid, must be ≥ 0
+`from` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
+`color` | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057 | Grid lines color
+`thickness` | `1px` | Grid lines thickness, must be > 0
+`limit` | No limit (`Integer.MAX_VALUE`) | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
+`offset` | `0` | Additional grid offset, positive or negative
+
+**Important!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `(step * i)`-th pixel, regardless of `thickness`, or whether they are left- or right-, top- or bottom-aligned:
 
 ![Top left](http://actinarium.github.io/Rhythm/assets/grid_top_left.png) ![Bottom right](http://actinarium.github.io/Rhythm/assets/grid_bottom_right.png)
 
 Keep this in mind when aligning views. If you want it other way around, you can apply negative `offset` with value equal to grid thickness.
-
-#### Examples
-
-<table><tbody>
-<tr>
-<td>Typography grid</td>
-<td>
-<code>grid-lines step=4dp from=top</code>
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-typography.png" /></td>
-</tr>
-<tr>
-<td>Standard grid</td>
-<td>
-<pre>
-grid-lines step=8dp from=top
-grid-lines step=8dp from=left
-</pre>
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-simple.png" /></td>
-</tr>
-<tr>
-<td>16dp-wide «zebra» stripes</td>
-<td>
-<pre>
-grid-lines step=32dp from=left thickness=16dp color=black
-grid-lines step=32dp from=left thickness=16dp color=lightgray offset=16dp 
-</pre>
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-zebra.png" /></td>
-</tr>
-<tr>
-<td>4 lines on each side</td>
-<td>
-<pre>
-grid-lines step=8dp from=left limit=4
-grid-lines step=8dp from=right limit=4
-</pre>
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-limit.png" /></td>
-</tr>
-</tbody></table>
 
 ### `keyline`
 
@@ -261,32 +219,6 @@ Parameter | Value | Default | Explanation
 
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
 If you need an outside-facing keyline, add `outside` param to the config
-
-#### Examples
-
-<table><tbody>
-<tr>
-<td>Standard keylines (mobile)</td>
-<td>
-<pre>
-keyline distance=16dp from=left
-keyline distance=72dp from=left
-keyline distance=16dp from=right
-</pre>
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-keyline-simple.png" /></td>
-</tr>
-<tr>
-<td>Thick keyline a-la avatar margin</td>
-<td>
-<pre>
-keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
-</pre>
-(identical to <code>keyline distance=72dp from=left color=#4000FFFF thickness=16dp</code> without <code>outside</code> flag)
-</td>
-<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-keyline-thick.png" /></td>
-</tr>
-</tbody></table>
 
 ### `ratio-keyline`
 
@@ -305,14 +237,6 @@ Parameter | Value | Default | Explanation
 ~~`text-size`~~ | ~~`{dimen}`~~ | ~~`12sp`~~ | ~~Label text size~~
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
-
-#### Examples
-
-Ratio keylines almost like [here](http://material-design.storage.googleapis.com/publish/material_v_4/material_ext_publish/0B6Okdz75tqQsS1RKNFQtdy1sYkU/layout_metrics_ratiokeylines2.png):
-```
-ratio-keyline ratio=3:2
-ratio-keyline ratio=1:1 color=#3F51B5 text-color=white
-```
 
 ### `inset`
 
@@ -333,29 +257,6 @@ Parameter | Value | Default | Explanation
 **Heads up!** If `width` or `height` are specified, they take priority over inset dimensions.  
 If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
 Same for height: if `height` and `bottom` are explicitly specified, `top` is determined from those, otherwise if `height` and `top` are present, `bottom` is ignored.
-
-#### Examples
-
-56-to-72 dip region (Avatar margin)
-```
-inset left=56dp width=16dp
- fill
-```
-
-8 dip card margins (left and right)
-```
-inset width=8dp
- fill
-inset right=0 width=8dp
- fill
-```
-
-16 dip wide gutter in the center
-```
-inset left=50% no-clip
- inset left=-8dp width=16dp
-  fill
-```
 
 ### `fill`
 
