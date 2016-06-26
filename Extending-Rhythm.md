@@ -1,0 +1,1 @@
+> This is a stub. Documentation on creating custom layers and otherwise extending Rhythm will be added here later.
