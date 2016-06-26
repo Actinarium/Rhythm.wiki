@@ -24,11 +24,11 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
   * [fill](#fill)
   * [columns](#columns)
 
-## Configuration syntax
+# Configuration syntax
 
 Rhythm DSL was designed to be human-readable and easy to process by mobile devices. It has familiar syntax that follows simple rules. Although some error reporting is present, not conforming to these rules may silently result in unexpected behavior.
 
-### General rules
+## General rules
 
 1. The configuration is processed line by line, top to bottom.
    
@@ -56,7 +56,7 @@ keyline distance=@margin from=left
 keyline distance=@margin from=right
 ```
 
-### Configuration sheet
+## Configuration sheet
 
 > This section is for Rhythm only
 
@@ -112,11 +112,11 @@ keyline distance=@margin from=right
 </tbody>
 </table>
 
-### Layers
+## Layers
 
 // todo
 
-#### Argument types
+### Argument types
 
 Different layer arguments accept values of different types (see docs on individual [layers](#spec-layers)). In the docs these types are indicated as follows:
 
@@ -129,17 +129,18 @@ Type | Explanation | Examples
 `{int}` | Integer number | `1`, `4`
 `{boolean}` | Logical value, used as a flag | `true`, `false`
 `{gravity}` | One or more gravity flags identical to `android:gravity` | `top`, `end`, `left|center_vertical`
+`{string}` | A sequence of characters, usually used in labels.<br>When in layer declaration, string literal cannot have spaces, however a string with spaces can be assigned to a variable. | `1.618:1`, `Any string`
 
 
-### Variables
-
-// todo
-
-#### Magic variables
+## Variables
 
 // todo
 
-### Metadata
+### Magic variables
+
+// todo
+
+## Metadata
 
 // todo
 
@@ -147,7 +148,7 @@ Type | Explanation | Examples
 > Updating doc in progress
 ---
 
-## Configuration syntax
+# Configuration syntax
 
 In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
 
@@ -179,22 +180,22 @@ keyline distance=16dp from=top       // not nested - inset's sibling
 
 Failing to conform with these rules may silently result in undefined behavior.
 
-## Spec layers
+# Spec layers
 
 Below are the layers Rhythm and Material Cue support out of the box. Mandatory parameters are written in **`bold`**. Documentation on creating custom layers will be added [here](Extending Rhythm). All examples have been moved to a separate [examples page](Overlay examples). Additional info can be found in [Javadocs](http://actinarium.github.io/Rhythm/javadoc/rhythm/index.html?com/actinarium/rhythm/layer/package-frame.html) for individual layer classes.
 
-### grid-lines
+## grid-lines
 
 A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge of provided bounds.
 
 #### Usage
 **`grid-lines step={dimen} from={edge}`**` color={color} thickness={dimen} limit={int} offset={dimen}`
 
-Parameter | Description | Rhythm default
+Parameter | Description | Default
 --- | --- | ---
 `step` | Step of the grid, must be ≥ 0 | —
 `from` | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines. | —
-`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057
+`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057 (Rhythm) <br>![](http://actinarium.github.io/Rhythm/assets/grid-color-2.png) #800091EA (Material Cue)
 `thickness` | Grid lines thickness, must be > 0 | `1px`
 `limit` | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen. | No limit (`Integer.MAX_VALUE`)
 `offset` | Additional grid offset, positive or negative | `0`
@@ -205,14 +206,14 @@ Parameter | Description | Rhythm default
 
 Keep this in mind when aligning views. If you want it other way around, you can apply negative `offset` with value equal to grid thickness.
 
-### keyline
+## keyline
 
 A single accentuated line at the specified distance from the specified edge of provided bounds.
 
 #### Usage
 **`keyline distance={dimen} from={edge}`**` color={color} thickness={dimen} outside={boolean}`
 
-Parameter | Description | Rhythm default
+Parameter | Description | Default
 --- | --- | ---
 `distance` | Distance from the specified edge, can be negative | —
 `from` | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline. | —
@@ -223,7 +224,7 @@ Parameter | Description | Rhythm default
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
 If you need an outside-facing keyline, use `outside` flag.
 
-### ratio-keyline
+## ratio-keyline
 
 A single horizontal keyline whose distance from the top depends on the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle.
 
@@ -232,7 +233,7 @@ A single horizontal keyline whose distance from the top depends on the width of 
 #### Usage
 **`ratio-keyline ratio={int}:{int}`**` label={string} color={color} text-color={color} thickness={dimen}`
 
-Parameter | Description | Rhythm default
+Parameter | Description | Default
 --- | --- | ---
 `ratio` | Aspect ratio in form of two integer terms `{x}:{y}`, e.g. `16:9` | —
 `label` | Custom label to display, e.g. `1.618:1` for a `1618:1000` keyline. | Ratio value
@@ -242,14 +243,14 @@ Parameter | Description | Rhythm default
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
 
-### inset
+## inset
 
 A layer-group that insets the bounds for nested layers. Used to set margins for other layers, often combined with `fill` to draw solid rectangles. Clips and translates nested layers unless specified otherwise.
 
 #### Usage
-**`inset`**` no-clip|clip-only left={dimen}|{%} right={dimen}|{%} top={dimen}|{%} bottom={dimen}|{%} width={dimen}|{%} height={dimen}|{%}`
+**`inset`**` no-clip|clip-only left={dimen|%} right={dimen|%} top={dimen|%} bottom={dimen|%} width={dimen|%} height={dimen|%}`
 
-Parameter | Description | Rhythm default
+Parameter | Description | Default
 --- | --- | ---
 `left` | Inset distance from the left, absolute or as percent of parent | `0` <br> (unspecified)
 `right` | Inset distance from the right | `0` <br> (unspecified)
@@ -264,25 +265,25 @@ Parameter | Description | Rhythm default
 If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
 Same for height: if `height` and `bottom` are explicitly specified, `top` is determined from those, otherwise if `height` and `top` are present, `bottom` is ignored.
 
-### fill
+## fill
 
 Fills current bounds with solid color. Usually nested within inset.
 
 #### Usage
 **`fill`**` color={color}`
 
-Parameter | Value | Default | Explanation
---- | --- | --- | ---
-`color` | `{color}` | default fill color | Solid fill color, usually translucent
+Parameter | Description | Default
+--- | --- | ---
+`color` | Solid fill color, usually translucent | ![](http://actinarium.github.io/Rhythm/assets/fill-color.png) #400091EA
 
-### columns
+## columns
 
 // todo
 
 #### Usage
 **`columns count={int}`**
 
-### dimensions-label
+## dimensions-label
 
 > Disabled in Material Cue
 
