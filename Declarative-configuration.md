@@ -9,6 +9,12 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
 ## Table of contents
 
 * [Configuration syntax](#configuration-syntax)
+  * [General rules](#general-rules)
+  * [Configuration sheet (Rhythm only)](#configuration-sheet)
+  * [Layers](#layers)
+  * [Variables](#variables)
+    * [Magic variables](#magic-variables)
+  * [Metadata](#metadata)
 * [Parameter types](#parameter-types)
 * [Spec layers](#spec-layers)
   * [grid-lines](#grid-lines)
@@ -16,10 +22,11 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
   * [ratio-keyline](#ratio-keyline)
   * [inset](#inset)
   * [fill](#fill)
+  * [columns](#columns)
 
 ## Configuration syntax
 
-Rhythm DSL was designed to be human-readable and easy to process by mobile devices. It has familiar syntax that follows simple rules.
+Rhythm DSL was designed to be human-readable and easy to process by mobile devices. It has familiar syntax that follows simple rules. Although some error reporting is present, not conforming to these rules may silently result in unexpected behavior.
 
 ### General rules
 
@@ -31,8 +38,8 @@ Rhythm DSL was designed to be human-readable and easy to process by mobile devic
 3. Lines starting with `//` are comments; they are ignored.  
    End-of-line comments are not supported.
 
-4. Empty lines in a [configuration sheet](#configuration-sheet) are used to separate overlays.
-   Within individual overlays (e.g. in Material Cue) empty lines have no special meaning and will be ignored.  
+4. Empty lines are used to separate overlay  blocks in a [configuration sheet](#configuration-sheet).
+   Within individually inflated overlays (e.g. in Material Cue) empty lines have no special meaning and will be ignored.  
    
 5. Lines starting with `@` are evaluated as [variable declarations](#variables).
 
@@ -42,11 +49,9 @@ Rhythm DSL was designed to be human-readable and easy to process by mobile devic
 
 Example:
 ```
-// A layer with title "Sample layer"
+// This is a comment
 # Sample layer
-// This is a variable
 @margin=16dp
-// These are two layers each drawing a keyline
 keyline distance=@margin from=left
 keyline distance=@margin from=right
 ```
@@ -65,7 +70,50 @@ It has a following structure:
    
    Common configuration block is terminated when an [overlay title](#metadata) or a [layer declaration](#layers) is encountered.
 
-2. Overlay blocks.  
+2. Overlay blocks: one or many overlays separated by at least one empty line.  
+   Each overlay block must have at least one [layer declaration](#layers). There can also be a [title](#metadata) and [local variables](#variables) that take effect only for this overlay. Obviously, you cannot put an empty line within an overlay block, as it will split the block in two.
+
+**Don't start the first overlay block with variable declaration.** As said before, everything before the first title or layer declaration is attributed to common configuration, therefore this variable will be treated as global. If you want to use local variables in the first overlay block, you should first specify a title (possibly an empty one):
+
+
+
+<table>
+<thead>
+<tr><th>Don’t</th><th>Do</th></tr>
+</thead>
+<tbody>
+<tr><td>
+<pre>
+// First overlay in the sheet
+// This variable will be evaluated as global
+@step=8dp
+grid-lines step=@step from=top
+grid-lines step=@step from=left
+
+// Second overlay in the sheet
+@margin=16dp
+keyline distance=@margin from=left
+keyline distance=@margin from=right
+</pre>
+</td>
+<td>
+<pre>
+// First overlay in the sheet. Note the empty title
+#
+@step=8dp
+grid-lines step=@step from=top
+grid-lines step=@step from=left
+
+// Second overlay in the sheet
+@margin=16dp
+keyline distance=@margin from=left
+keyline distance=@margin from=right
+</pre>
+</td>
+</tr>
+</tbody>
+</table>
+
 
 ### Layers
 
@@ -151,33 +199,53 @@ Parameter | Value | Default | Explanation
 `limit` | `{number}` | No limit | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
 `offset` | `{dimen}` | `0` | Additional grid offset, positive or negative
 
-**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `step`th pixel, regardless of `thickness`. This means, if there's an aligned view, the grid lines will overdraw it on the top and on the left, but touch on the bottom and the right.  
-You can adjust this with an appropriate `offset`.
+**Heads up!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `(step * i)`-th pixel, regardless of `thickness`, or whether they are left- or right-, top- or bottom-aligned:
+
+![Top left](http://actinarium.github.io/Rhythm/assets/grid_top_left.png) ![Bottom right](http://actinarium.github.io/Rhythm/assets/grid_bottom_right.png)
+
+Keep this in mind when aligning views. If you want it other way around, you can apply negative `offset` with value equal to grid thickness.
 
 #### Examples
 
-Typography grid
-```
-grid-lines step=4dp from=top
-```
-
-Standard grid
-```
+<table><tbody>
+<tr>
+<td>Typography grid</td>
+<td>
+<code>grid-lines step=4dp from=top</code>
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-typography.png" /></td>
+</tr>
+<tr>
+<td>Standard grid</td>
+<td>
+<pre>
 grid-lines step=8dp from=top
 grid-lines step=8dp from=left
-```
-
-16dp-wide zebra stripes
-```
-grid-lines step=32dp from=top thickness=16dp color=black
-grid-lines step=32dp from=top thickness=16dp color=white offset=16dp 
-```
-
-4 lines on each side
-```
+</pre>
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-simple.png" /></td>
+</tr>
+<tr>
+<td>16dp-wide «zebra» stripes</td>
+<td>
+<pre>
+grid-lines step=32dp from=left thickness=16dp color=black
+grid-lines step=32dp from=left thickness=16dp color=lightgray offset=16dp 
+</pre>
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-zebra.png" /></td>
+</tr>
+<tr>
+<td>4 lines on each side</td>
+<td>
+<pre>
 grid-lines step=8dp from=left limit=4
 grid-lines step=8dp from=right limit=4
-```
+</pre>
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-grid-limit.png" /></td>
+</tr>
+</tbody></table>
 
 ### `keyline`
 
@@ -196,18 +264,29 @@ If you need an outside-facing keyline, add `outside` param to the config
 
 #### Examples
 
-Standard keylines (mobile)
-```
+<table><tbody>
+<tr>
+<td>Standard keylines (mobile)</td>
+<td>
+<pre>
 keyline distance=16dp from=left
 keyline distance=72dp from=left
 keyline distance=16dp from=right
-```
-
-Avatar margin simulated with keyline
-```
+</pre>
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-keyline-simple.png" /></td>
+</tr>
+<tr>
+<td>Thick keyline a-la avatar margin</td>
+<td>
+<pre>
 keyline distance=56dp from=left color=#4000FFFF thickness=16dp outside
-```
-(identical to `keyline distance=72dp from=left color=#4000FFFF thickness=16dp` without `outside` flag)
+</pre>
+(identical to <code>keyline distance=72dp from=left color=#4000FFFF thickness=16dp</code> without <code>outside</code> flag)
+</td>
+<td><img src="http://actinarium.github.io/Rhythm/assets/thumb-keyline-thick.png" /></td>
+</tr>
+</tbody></table>
 
 ### `ratio-keyline`
 
