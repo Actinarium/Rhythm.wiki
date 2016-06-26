@@ -183,21 +183,21 @@ Failing to conform with these rules may silently result in undefined behavior.
 
 Below are the layers Rhythm and Material Cue support out of the box. Mandatory parameters are written in **`bold`**. Documentation on creating custom layers will be added [here](Extending Rhythm). All examples have been moved to a separate [examples page](Overlay examples). Additional info can be found in [Javadocs](http://actinarium.github.io/Rhythm/javadoc/rhythm/index.html?com/actinarium/rhythm/layer/package-frame.html) for individual layer classes.
 
-### `grid-lines`
+### grid-lines
 
-A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge.
+A layer of horizontal **or** vertical repeating lines, which repeat at a fixed step starting from the specified edge of provided bounds.
 
 #### Usage
 **`grid-lines step={dimen} from={edge}`**` color={color} thickness={dimen} limit={int} offset={dimen}`
 
-Parameter | Rhythm default | Explanation
+Parameter | Description | Rhythm default
 --- | --- | ---
-`step` | — | Step of the grid, must be ≥ 0
-`from` | — | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines.
-`color` | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057 | Grid lines color
-`thickness` | `1px` | Grid lines thickness, must be > 0
-`limit` | No limit (`Integer.MAX_VALUE`) | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen.
-`offset` | `0` | Additional grid offset, positive or negative
+`step` | Step of the grid, must be ≥ 0 | —
+`from` | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines. | —
+`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057
+`thickness` | Grid lines thickness, must be > 0 | `1px`
+`limit` | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen. | No limit (`Integer.MAX_VALUE`)
+`offset` | Additional grid offset, positive or negative | `0`
 
 **Important!** By default, grids are drawn _below_ (horizontal) or _to the right_ (vertical) of the `(step * i)`-th pixel, regardless of `thickness`, or whether they are left- or right-, top- or bottom-aligned:
 
@@ -205,67 +205,90 @@ Parameter | Rhythm default | Explanation
 
 Keep this in mind when aligning views. If you want it other way around, you can apply negative `offset` with value equal to grid thickness.
 
-### `keyline`
+### keyline
 
-A single accentuated line at the specified distance from the specified edge.
+A single accentuated line at the specified distance from the specified edge of provided bounds.
 
-Parameter | Value | Default | Explanation
---- | --- | --- | ---
-**`distance`** | `{dimen}` | — | Distance from the specified edge
-**`from`** | `{edge}` | — | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline.
-`color` | `{color}` | default keyline color | Keyline color
-`thickness` | `{dimen}` | `1dp` | Keyline thickness
-`outside` | `{boolean}` | `false` | Specify this flag for the keyline to face away from the edge. <br> You can simply write `outside` without value
+#### Usage
+**`keyline distance={dimen} from={edge}`**` color={color} thickness={dimen} outside={boolean}`
+
+Parameter | Description | Rhythm default
+--- | --- | ---
+`distance` | Distance from the specified edge, can be negative | —
+`from` | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline. | —
+`color` | Keyline color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057
+`thickness` | Keyline thickness | `2px`
+`outside` | Specify this flag for the keyline to face away from the edge. <br> Simply writing `outside` is identical to `outside=true`. | `false`
 
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
-If you need an outside-facing keyline, add `outside` param to the config
+If you need an outside-facing keyline, use `outside` flag.
 
-### `ratio-keyline`
+### ratio-keyline
 
-A single horizontal keyline whose distance from the top is calculated from the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle.
+A single horizontal keyline whose distance from the top depends on the width of current bounds and given aspect ratio (see [design spec on ratio keylines](http://www.google.com/design/spec/layout/metrics-keylines.html#metrics-keylines-ratio-keylines)). Displays the label in the bottom right corner of the enclosed rectangle.
 
-**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters will change. Use with caution in custom overlays.
+**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters may change. As of now, the keyline label has is always 12dp high, 24dp wide, and has 10dp font that shrinks if not fitting.
 
-As of now, the keyline label has is always 12dp high, 24dp wide, has 10dp font that shrinks if not fitting, and is always **within** the enclosed rectangle, i.e. overdrawing its bottom edge.
+#### Usage
+**`ratio-keyline ratio={int}:{int}`**` label={string} color={color} text-color={color} thickness={dimen}`
 
-Parameter | Value | Default | Explanation
---- | --- | --- | ---
-**`ratio`** | `{int}:{int}` | — | Aspect ratio in form of `{x}:{y}`, e.g. `16:9`
-`thickness` | `{dimen}` | `1dp` | Keyline thickness
-`color` | `{color}` | default ratio keyline color | Keyline and label fill color
-`text-color` | `{color}` | `#C0FFFFFF` | Label text color
-~~`text-size`~~ | ~~`{dimen}`~~ | ~~`12sp`~~ | ~~Label text size~~
+Parameter | Description | Rhythm default
+--- | --- | ---
+`ratio` | Aspect ratio in form of two integer terms `{x}:{y}`, e.g. `16:9` | —
+`label` | Custom label to display, e.g. `1.618:1` for a `1618:1000` keyline. | Ratio value
+`thickness` | Keyline thickness | `2px`
+`color` | Keyline and label fill color | ![](http://actinarium.github.io/Rhythm/assets/ratio-color.png) #B03F51B5
+`text-color` | Label text color | ![](http://actinarium.github.io/Rhythm/assets/ratio-text-color.png) #C0FFFFFF
 
 **Heads up!** Some apps also include status bar height when calculating aspect ratio for image headers. To account for that, you may either nest your keylines within an `inset top=-24dp` layer, or enable "Extend over status bar" option in Settings.
 
-### `inset`
+### inset
 
-A layer-group that insets the bounds for nested layers. Used to set margins for grid lines, often combined with `fill` to draw solid rectangles.  
-Clips and translates nested layers unless specified otherwise.
+A layer-group that insets the bounds for nested layers. Used to set margins for other layers, often combined with `fill` to draw solid rectangles. Clips and translates nested layers unless specified otherwise.
 
-Parameter | Value | Default | Explanation
---- | --- | --- | ---
-`left` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | Inset distance from the left, absolute or as percent of parent
-`right` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | Inset distance from the right
-`top` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | From the top
-`bottom` | `{dimen}`<br>`{%}` | `0` <br> (unspecified) | The bottom
-`width` | `{dimen}`<br>`{%}` | unspecified | Desired width, absolute or as percent of parent
-`height` | `{dimen}`<br>`{%}` | unspecified | Desired height, absolute or as percent of parent
-`no-clip` | `{boolean}` | `false` | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another.
-`clip-only` | `{boolean}` | `false` | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`.
+#### Usage
+**`inset`**` no-clip|clip-only left={dimen}|{%} right={dimen}|{%} top={dimen}|{%} bottom={dimen}|{%} width={dimen}|{%} height={dimen}|{%}`
+
+Parameter | Description | Rhythm default
+--- | --- | ---
+`left` | Inset distance from the left, absolute or as percent of parent | `0` <br> (unspecified)
+`right` | Inset distance from the right | `0` <br> (unspecified)
+`top` | From the top | `0` <br> (unspecified)
+`bottom` | The bottom | `0` <br> (unspecified)
+`width` | Desired width, absolute or as percent of parent | unspecified
+`height` | Desired height, absolute or as percent of parent | unspecified 
+`no-clip` | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another. | `false` 
+`clip-only` | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`. | `false`
 
 **Heads up!** If `width` or `height` are specified, they take priority over inset dimensions.  
 If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
 Same for height: if `height` and `bottom` are explicitly specified, `top` is determined from those, otherwise if `height` and `top` are present, `bottom` is ignored.
 
-### `fill`
+### fill
 
 Fills current bounds with solid color. Usually nested within inset.
+
+#### Usage
+**`fill`**` color={color}`
 
 Parameter | Value | Default | Explanation
 --- | --- | --- | ---
 `color` | `{color}` | default fill color | Solid fill color, usually translucent
 
-### `columns`
+### columns
+
+// todo
+
+#### Usage
+**`columns count={int}`**
+
+### dimensions-label
+
+> Disabled in Material Cue
+
+// todo
+
+#### Usage
+**`dimensions-label`**` gravity={gravity} color={color} text-color={color} text-size={dimen}`
 
 [mcue-store]: https://play.google.com/store/apps/details?id=com.actinarium.materialcue&referrer=utm_source%3Dgh-rhythm%26utm_content%3Dwiki
