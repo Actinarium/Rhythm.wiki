@@ -178,11 +178,11 @@ Different layer arguments accept values of different types (see docs on individu
 
 Type | Explanation | Examples
 --- | --- | ---
-`{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `1px`, `0`
-`{%}` | Percent of parent. <br> **Note:** only integers are supported at the moment. | `50%`, `25%`
+`{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `-1px`, `0`
+`{%}` | Percent of parent. <br> **Note:** only integers are supported at the moment. | `50%`, `-25%`
 `{edge}` | One of the four screen edges. <br> RTL properties coming later. | `top`, `bottom`, `left`, `right`
 `{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). Case-insensitive. | `#80FF8800`, `#0088FF`, `white`
-`{int}` | Integer number | `1`, `4`
+`{int}` | Integer number | `1`, `-4`
 `{boolean}` | Logical value, used as a flag. Case-insensitive. | `true`, `false`
 `{gravity}` | One or more gravity flags identical to `android:gravity` | `top`, `end`, `left|center_vertical`
 `{string}` | A sequence of characters, usually used in labels.<br>When in layer declaration, string literal cannot have spaces, however a string with spaces can be assigned to a variable. | `1.618:1`, `Any string`
@@ -262,7 +262,7 @@ The syntax of variable declaration is:
    @b=@a
    @a=20
    ```
-   — at this point `@a=20, @b=10`
+   — at this point `@a=20, @b=10`.
 
 Once the variable is defined, you can use it instead of a layer argument’s value:
 ```
@@ -273,11 +273,46 @@ When Rhythm processes a layer, it will resolve the values of all used variables 
 
 ### Magic variables
 
-// todo
+Both Material Cue and Rhythm provide «magic variables» — variables with special names that are treated as implicitly defined layer arguments. Using magic variables you can override default values for any layer arguments (see individual specs).
+
+To be a magic variable, its name must follow the template `@{layer_name}_{argument_name}` where all dashes `-` are replaced with underscores `_`, e.g. `@keyline_color`, `@grid_lines_thickness`, `@ratio_keyline_text_color`. Magic variables can be declared both on global (will set the defaults for all overlays) and local level (will set the default value for current overlay only).
+
+```
+@grid_lines_color=#80FFFFFF
+grid-lines step=8dp from=top
+grid-lines step=8dp from=left
+```
+— will draw a semi-transparent white grid.
+
+Explicitly defined arguments take precedence over implicit ones:
+```
+@grid_lines_color=#80FFFFFF
+grid-lines step=8dp from=top
+grid-lines step=8dp from=left color=red
+```
+— will draw semi-transparent white vertical lines and red horizontal lines.
+
+If defined, magic variables can be used like any other variables, i.e. in other layers as well:
+```
+keyline ratio=16:9 text-color=@grid_lines_color
+```
+
+As of Rhythm 0.9.6, magic variables are not optimized and therefore experimental. Because of possible performance impact, magic variables are disabled by default and behave like ordinary variables. To enable special treatment of magic variables, call this on your freshly created an inflater instance:
+
+```java
+inflater.setMagicVariablesEnabled(true);
+```
+
+In Material Cue, as of 0.9, magic variables are fully supported on overlay level and partially on global level (only four colors for now: `@grid_lines_color`, `@keyline_color`, `@ratio_keyline_color`, and `@fill_color`).
 
 ## Metadata
 
-// todo
+Metadata is additional layer data that doesn’t affect its appearance. Metadata lines must start with `#` optionally followed by spaces and then a value. At the moment the only supported metadata is overlay title, and it is declared simply like this:
+```
+# Overlay title
+```
+
+Overlay title is totally optional (except the case described in a do/don’t table [here](#configuration-sheet)), but if it’s defined, **overlay title must be placed before anything else** (variables and layers). If a metadata line is found in the middle of an overlay block, an error will be thrown. Comment lines are permitted before the title because they are simply skipped.
 
 # Spec layers
 
