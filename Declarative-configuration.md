@@ -195,7 +195,7 @@ Parameter | Description | Default
 --- | --- | ---
 `step` | Step of the grid, must be ≥ 0 | —
 `from` | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines. | —
-`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057 (Rhythm) <br>![](http://actinarium.github.io/Rhythm/assets/grid-color-2.png) #800091EA (Material Cue)
+`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color-2.png) #800091EA (Material Cue)
 `thickness` | Grid lines thickness, must be > 0 | `1px`
 `limit` | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen. | No limit (`Integer.MAX_VALUE`)
 `offset` | Additional grid offset, positive or negative | `0`
@@ -218,7 +218,7 @@ Parameter | Description | Default
 `distance` | Distance from the specified edge, can be negative | —
 `from` | Defines the edge that this keyline is anchored to. <br> Values `top` and `bottom` will result in horizontal keyline, whereas `left` and `right` will result in vertical keyline. | —
 `color` | Keyline color | ![](http://actinarium.github.io/Rhythm/assets/grid-color.png) #60F50057
-`thickness` | Keyline thickness | `2px`
+`thickness` | Keyline thickness, must be > 0 | `2px`
 `outside` | Specify this flag for the keyline to face away from the edge. <br> Simply writing `outside` is identical to `outside=true`. | `false`
 
 **Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
@@ -245,7 +245,7 @@ Parameter | Description | Default
 
 ## inset
 
-A layer-group that insets the bounds for nested layers. Used to set margins for other layers, often combined with `fill` to draw solid rectangles. Clips and translates nested layers unless specified otherwise.
+A layer group that insets the bounds for nested layers. Used to set margins for other layers, often combined with `fill` to draw solid rectangles. Clips and translates nested layers unless specified otherwise.
 
 #### Usage
 **`inset`**` no-clip|clip-only left={dimen|%} right={dimen|%} top={dimen|%} bottom={dimen|%} width={dimen|%} height={dimen|%}`
@@ -278,16 +278,24 @@ Parameter | Description | Default
 
 ## columns
 
-// todo
+A layer group that divides provided bounds into equally wide areas (columns) and then draws nested layers in each column.
 
 #### Usage
 **`columns count={int}`**
 
+Parameter | Description | Default
+--- | --- | ---
+`count` | Number of columns to divide provided bounds into. Must be > 0 | —
+
 ## dimensions-label
 
 > Disabled in Material Cue
+>
+> Experimental and discouraged to use as of 0.9.6
 
-// todo
+Draws a text label that displays dimensions of the current bounds, either in raw pixels or divided by a provided factor to convert pixels to something else (usually dp). Useful for inspecting view dimensions at a glance.
+
+**Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters may (and will) change. There is still decision-making ongoing about this layer; it was originally introduced in the first release of Rhythm and was not hidden until finalized simply because of its insignificant impact.
 
 #### Usage
 **`dimensions-label`**` gravity={gravity} color={color} text-color={color} text-size={dimen}`
