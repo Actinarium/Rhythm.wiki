@@ -11,7 +11,8 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
 * [Configuration syntax](#configuration-syntax)
   * [General rules](#general-rules)
   * [Configuration sheet (Rhythm only)](#configuration-sheet)
-  * [Layers](#layers)    
+  * [Layers](#layers)
+    * [Rules](#rules)
     * [Argument types](#argument-types)
   * [Variables](#variables)
     * [Magic variables](#magic-variables)
@@ -23,6 +24,7 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
   * [inset](#inset)
   * [fill](#fill)
   * [columns](#columns)
+  * [dimensions-label](#dimensions-label)
 
 # Configuration syntax
 
@@ -33,7 +35,7 @@ Rhythm DSL was designed to be human-readable and easy to process by mobile devic
 1. The configuration is processed line by line, top to bottom.
    
 2. Each declaration (variable, layer etc) must be on a separate line.  
-   Multiple declarations per line are not allowed.
+   It cannot be split into multiple lines. Multiple declarations per line are not allowed.
    
 3. Lines starting with `//` are comments; they are ignored.  
    End-of-line comments are not supported.
@@ -114,7 +116,60 @@ keyline distance=@margin from=right
 
 ## Layers
 
-// todo
+In Rhythm, overlays are composed of one or many layers. A layer (fully called _spec layer_) is a granular piece of overlay that is independently configured and knows how to draw itself into provided bounds. There are also layers that can contain other layers (called _layer groups_) — they control how those contained _(nested)_ layers will be drawn (e.g. `(inset)[#inset]` layer group modifies the bounds for nested layers, whereas `(columns)[#columns]` layer group draws all its children into each of equally distributed columns).
+
+The granularity of layers is chosen in such way that it allows to combine and reuse them for different purposes, e.g. `[grid-lines](#grid-lines)` only draw horizontal _or_ vertical repeating lines but not the square grid at once. This allows to separately control grid step, as well as keep only horizontal or vertical lines (e.g. for typography grid).
+
+There are a few [spec layers](#spec-layers) available out of the box, but Rhythm also allows creating [custom layers](Extending Rhythm).
+
+The syntax of layer declaration is following:
+```
+{layer-type} {arg1}={value1} {arg2}={value2} {arg3}={value3}...
+```
+where {layer-type} is one of supported layer types (bundled or custom), and arguments are [specific for each layer](#spec-layers).
+
+### Rules:
+
+1. Layer type and argument-value pairs are separated with one or more spaces.  
+   Neither layer type, nor argument name, nor argument value may have spaces.
+
+2. A value can be a literal (e.g. `16dp`, `#FFFFFF`) or a variable reference (e.g. `@distance`) provided that such variable exists and its value can be processed as an expected type.
+   > It is also planned to add calculable expressions support in upcoming updates.
+
+3. A value can be omitted — in that case it will be treated as boolean `true` (e.g. `inset no-clip` is identical to `inset no-clip=true`. This is syntactic sugar similar to URL query parameters.  
+   Note that this will work only for arguments that accept boolean values.
+
+4. The order of parameters doesn’t matter. Unknown parameters are ignored.  
+   If the same parameter is specified multiple times, the value from the last inclusion will be used.
+
+5. However, the order of layers in an overlay matters. Since the configuration is processed top to bottom, layers are also drawn line by line, each layer possibly overdrawing or occluding previous ones.
+
+6. Nested layers must be indented with extra spaces relative to their layer group. The first layer to have fewer indent spaces terminates the group:
+
+    ```
+    inset left=16dp right=16dp
+     fill
+     grid-lines step=8dp from=top
+    grid-lines step=8dp from=left
+    ```
+    — here only fill and horizontal lines will be inset.
+   
+    ```
+    inset left=16dp right=16dp
+     grid-lines step=8dp from=top
+     inset top=16dp bottom=16dp
+      grid-lines step=8dp from=left
+    fill
+    ```
+    — an example of deeper hierarchy, and the `fill` layer terminating the outer `inset` group.
+    
+    Indenting layers relative to non-group layers has no effect:
+
+    ```
+    fill
+     grid-lines step=8dp from=top
+    ```
+    — the space before `grid-lines` is ignored.
 
 ### Argument types
 
@@ -125,7 +180,7 @@ Type | Explanation | Examples
 `{dimen}` | Dimension value with units. <br> Supported units are `px`, `dp`, `sp`, `in`, `mm`, `pt`. <br> A number without units will be treated as pixels. | `8dp`, `24sp`, `1px`, `0`
 `{%}` | Percent of parent. <br> **Note:** only integers are supported at the moment. | `50%`, `25%`
 `{edge}` | One of the four screen edges. <br> RTL properties coming later. | `top`, `bottom`, `left`, `right`
-`{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). | `#80FF8800`, `#0088FF`, `white`
+`{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). Case-insensitive. | `#80FF8800`, `#0088FF`, `white`
 `{int}` | Integer number | `1`, `4`
 `{boolean}` | Logical value, used as a flag | `true`, `false`
 `{gravity}` | One or more gravity flags identical to `android:gravity` | `top`, `end`, `left|center_vertical`
@@ -195,7 +250,7 @@ Parameter | Description | Default
 --- | --- | ---
 `step` | Step of the grid, must be ≥ 0 | —
 `from` | Defines the edge from which grid is drawn and step is calculated.<br>Values `top` and `bottom` will result in horizontal lines, whereas `left` and `right` will result in vertical lines. | —
-`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color-2.png) #800091EA (Material Cue)
+`color` | Grid lines color | ![](http://actinarium.github.io/Rhythm/assets/grid-color-2.png) #800091EA
 `thickness` | Grid lines thickness, must be > 0 | `1px`
 `limit` | The maximum number of steps from the `edge` to outline. <br> E.g. for `from=bottom limit=4`, this layer will draw four lines enclosing 4 cells in the bottom of the screen. | No limit (`Integer.MAX_VALUE`)
 `offset` | Additional grid offset, positive or negative | `0`
