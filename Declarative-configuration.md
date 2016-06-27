@@ -144,7 +144,7 @@ where {layer-type} is one of supported layer types (bundled or custom), and argu
 
 5. However, the order of layers in an overlay matters. Since the configuration is processed top to bottom, layers are also drawn line by line, each layer possibly overdrawing or occluding previous ones.
 
-6. Nested layers must be indented with extra spaces relative to their layer group. The first layer to have fewer indent spaces terminates the group:
+6. Nested layers must be indented with extra spaces relative to their layer group. The first layer to not have extra spaces relative to a group terminates it:
 
     ```
     inset left=16dp right=16dp
@@ -161,7 +161,7 @@ where {layer-type} is one of supported layer types (bundled or custom), and argu
       grid-lines step=8dp from=left
     fill
     ```
-    — an example of deeper hierarchy, and the `fill` layer terminating the outer `inset` group.
+    — an example of deeper hierarchy, and the `fill` layer terminating both the inner and the outer `inset` group.
     
     Indenting layers relative to non-group layers has no effect:
 
@@ -189,7 +189,86 @@ Type | Explanation | Examples
 
 ## Variables
 
-// todo
+A recent addition to Rhythm and Material Cue is support for variables. Variables are simple key-value pairs with no strict typing that allow to extract some common values used in layer arguments into one place, making the overlays more verbose and easier to adjust.
+
+<table>
+<thead>
+<tr><th width="50%">Before</th><th width="50%">After</th></tr>
+</thead>
+<tbody>
+<tr><td valign="top">
+<pre>
+inset left=0 width=16dp
+ fill
+inset width=72dp
+ inset right=0 width=16dp
+  fill
+  keyline distance=0 from=left outside
+inset right=0 width=16dp
+ fill
+keyline distance=16dp from=left
+keyline distance=16dp from=right
+keyline distance=72dp from=left
+</pre>
+</td>
+<td valign="top">
+<pre>
+@edge_margin=16dp
+@content_margin=72dp
+inset left=0 width=@edge_margin
+ fill
+inset width=@content_margin
+ inset right=0 width=16dp
+  fill
+  keyline distance=0 from=left outside
+inset right=0 width=@edge_margin
+ fill
+keyline distance=@edge_margin from=left
+keyline distance=@edge_margin from=right
+keyline distance=@content_margin from=left
+</pre>
+</td>
+</tr>
+<tr>
+<td>To adjust this overlay for tablets (24/80 instead of 16/72) one would have to update the values all over the configuration</td>
+<td>With variables changes are centralized and everything is obvious.</td>
+</tr>
+</tbody>
+</table>
+
+The syntax of variable declaration is:
+
+* `{@name}={value}` — for assigning a literal value
+* `{@name}={@other_variable}` — for assigning the value from other variable.  
+  In this case the value is copied, and the value of `{@other_variable}` can be changed with `{@name}` unaffected.
+
+#### Rules
+
+1. Variable names are always prefixed with `@` and can contain only letters, digits, and underscore `_` symbol.  
+   As a general style rule, variables should be named in lowercase with words separated with underscores `_` (e.g. `@secondary`, `@alternative_color`).
+
+2. Everything after the variable name and equals sign till the end of the line will be stored as a value. Spaces are permitted.
+
+3. (Rhythm only) As described in [configuration sheet section](#configuration-sheet), all variables declared before the first layer or title are considered global variables and will be visible from all overlays. Variables declared within individual overlay blocks are local and will be visible in current overlay only.
+
+4. **All local variables must be declared before layer declarations.**  
+   Declaring new variables or changing variable values between layer declarations is unsupported.
+
+5. Local variables can override global variables with the same name.  
+   Additionally, local variables can be redefined as long as it all takes place before any layers:
+   ```
+   @a=10
+   @b=@a
+   @a=20
+   ```
+   — at this point @a=20, @b=10
+
+Once the variable is defined, you can use it instead of a layer argument’s value:
+```
+keyline distance=@name from=left
+```
+
+When Rhythm processes a layer, it will resolve the values of all used variables and assign them to respective arguments. **Only at this point type check occurs:** if a value cannot be evaluated as an expected type for given argument, an error is thrown.
 
 ### Magic variables
 
@@ -198,42 +277,6 @@ Type | Explanation | Examples
 ## Metadata
 
 // todo
-
----
-> Updating doc in progress
----
-
-# Configuration syntax
-
-In Material Cue, overlays are composed of **[spec layers](#spec-layers)** and can be configured using a simple [domain-specific language](https://en.wikipedia.org/wiki/Domain-specific_language) (DSL) that follows these rules:
-
-1. Each spec layer is configured on a separate line.  
-There must be no empty lines within one overlay config.  
-Layer order matters: they are drawn in the order from the first line to the last, overdrawing and possibly occluding previously drawn layers.
-
-2. The syntax of each line is as follows:  
-`{layer-type} {param1}={value1} {param2}={value2} {param3}={value3} ...`  
-where `{layer-type}` is one of supported spec layers, and `{param}`s are specific for each layer type.  
-The order of parameters doesn't matter. Unknown parameters are ignored.
-
-3. There must be no spaces within `{param}={value}` pair.  
-Pairs must be separated with at least one space.
-
-4. Sometimes param value can be omitted — in this case, `{param}` is identical to `{param}=true`.  
-This can be used as a shorthand for boolean parameters that are `false` by default.
-
-5. Nested layers must be indented with spaces relative to their **layer groups**.  
-At the moment the only layer group is `inset`.  
-Example:  
-```
-inset left=16dp right=16dp           // inset is a layer group
- grid-lines every=8dp from=top       // nested under inset
- keyline distance=16dp from=bottom   // so is this one
-  grid-lines every=8dp from=left     // and so is this one, because keyline is not a layer group
-keyline distance=16dp from=top       // not nested - inset's sibling
-```
-
-Failing to conform with these rules may silently result in undefined behavior.
 
 # Spec layers
 
