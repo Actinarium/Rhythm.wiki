@@ -15,6 +15,7 @@ The doc is up to date with Rhythm 0.9.6 and Material Cue 0.9-early
     * [Rules](#rules)
     * [Argument types](#argument-types)
   * [Variables](#variables)
+    * [Rules](#rules-1)
     * [Magic variables](#magic-variables)
   * [Metadata](#metadata)
 * [Spec layers](#spec-layers)
@@ -33,16 +34,16 @@ Rhythm DSL was designed to be human-readable and easy to process by mobile devic
 ## General rules
 
 1. The configuration is processed line by line, top to bottom.
-   
+
 2. Each declaration (variable, layer etc) must be on a separate line.  
-   It cannot be split into multiple lines. Multiple declarations per line are not allowed.
-   
+   Declarations cannot be split into multiple lines. Multiple declarations per line are not allowed.
+
 3. Lines starting with `//` are comments; they are ignored.  
    End-of-line comments are not supported.
 
-4. Empty lines are used to separate overlay  blocks in a [configuration sheet](#configuration-sheet).
-   Within individually inflated overlays (e.g. in Material Cue) empty lines have no special meaning and will be ignored.  
-   
+4. Empty lines are used to separate overlay blocks in a [configuration sheet](#configuration-sheet).  
+   Within individually inflated overlays (e.g. in Material Cue) empty lines have no special meaning and will be ignored.
+
 5. Lines starting with `@` are evaluated as [variable declarations](#variables).
 
 6. Lines starting with `#` are evaluated as [metadata](#metadata) (specifically, overlay title).
@@ -67,12 +68,12 @@ The configuration sheet is a piece of text data (usually a text file in `/src/re
 It has a following structure:
 
 1. Common configuration.  
-   Here you can declare global [variables](#variables), which will be shared by all overlays.  
+   Here you can declare global [variables](#variables) that will be shared by all overlays.  
    Comments and empty lines are permitted within this block and will be ignored.
    
    Common configuration block is terminated when an [overlay title](#metadata) or a [layer declaration](#layers) is encountered.
 
-2. Overlay blocks: one or many overlays separated by at least one empty line.  
+2. Overlay blocks: one or many overlays separated by one or more empty lines.  
    Each overlay block must have at least one [layer declaration](#layers). There can also be a [title](#metadata) and [local variables](#variables) that take effect only for this overlay. Obviously, you cannot put an empty line within an overlay block, as it will split the block in two.
 
 **Don't start the first overlay block with variable declaration.** As said before, everything before the first title or layer declaration is attributed to common configuration, therefore this variable will be treated as global. If you want to use local variables in the first overlay block, you should first specify a title (possibly an empty one):
@@ -85,7 +86,7 @@ It has a following structure:
 <tr><td>
 <pre>
 // First overlay in the sheet
-// This variable will be evaluated as global
+// This variable will be considered global
 @step=8dp
 grid-lines step=@step from=top
 grid-lines step=@step from=left
@@ -116,17 +117,17 @@ keyline distance=@margin from=right
 
 ## Layers
 
-In Rhythm, overlays are composed of one or many layers. A layer (fully called _spec layer_) is a granular piece of overlay that is independently configured and knows how to draw itself into provided bounds. There are also layers that can contain other layers (called _layer groups_) — they control how those contained _(nested)_ layers will be drawn (e.g. `(inset)[#inset]` layer group modifies the bounds for nested layers, whereas `(columns)[#columns]` layer group draws all its children into each of equally distributed columns).
+In Rhythm, overlays are composed of one or many layers. A layer (fully called _spec layer_) is a granular piece of overlay that is independently configured and knows how to draw itself into provided bounds. There are also layers that can contain other layers (called _layer groups_) — they control how those contained _(nested)_ layers will be drawn (e.g. [`inset`](#inset) layer group modifies the bounds for nested layers, whereas [`columns`](#columns) layer group draws all its children into each of equally distributed columns).
 
-The granularity of layers is chosen in such way that it allows to combine and reuse them for different purposes, e.g. `[grid-lines](#grid-lines)` only draw horizontal _or_ vertical repeating lines but not the square grid at once. This allows to separately control grid step, as well as keep only horizontal or vertical lines (e.g. for typography grid).
+The granularity of layers is chosen in such way that it allows to combine and reuse them for different purposes, e.g. [`grid-lines`](#grid-lines) only draw horizontal _or_ vertical repeating lines but not the square grid at once. This allows to separately control grid step, as well as keep only horizontal or vertical lines (e.g. for typography grid).
 
-There are a few [spec layers](#spec-layers) available out of the box, but Rhythm also allows creating [custom layers](Extending Rhythm).
+There are a few [spec layers](#spec-layers) available out of the box, but Rhythm also allows creating [custom layers](Extending Rhythm). New layers are added with each update.
 
 The syntax of layer declaration is following:
 ```
 {layer-type} {arg1}={value1} {arg2}={value2} {arg3}={value3}...
 ```
-where {layer-type} is one of supported layer types (bundled or custom), and arguments are [specific for each layer](#spec-layers).
+where `{layer-type}` is one of supported layer types (bundled or custom), and arguments are [specific for each layer](#spec-layers).
 
 ### Rules:
 
@@ -142,9 +143,9 @@ where {layer-type} is one of supported layer types (bundled or custom), and argu
 4. The order of parameters doesn’t matter. Unknown parameters are ignored.  
    If the same parameter is specified multiple times, the value from the last inclusion will be used.
 
-5. However, the order of layers in an overlay matters. Since the configuration is processed top to bottom, layers are also drawn line by line, each layer possibly overdrawing or occluding previous ones.
+5. However, the order of layers in an overlay matters. Since the configuration is processed top to bottom, layers are also drawn first to last, the next one possibly overdrawing or occluding previous ones.
 
-6. Nested layers must be indented with extra spaces relative to their layer group. The first layer to not have extra spaces relative to a group terminates it:
+6. Nested layers must be indented with extra spaces relative to their layer group. The first layer to not have any extra spaces relative to a group terminates it:
 
     ```
     inset left=16dp right=16dp
@@ -182,7 +183,7 @@ Type | Explanation | Examples
 `{edge}` | One of the four screen edges. <br> RTL properties coming later. | `top`, `bottom`, `left`, `right`
 `{color}` | Color hex string in either `#AARRGGBB` or `#RRGGBB` format, or one of [the few supported names](http://grepcode.com/file/repository.grepcode.com/java/ext/com.google.android/android/5.1.1_r1/android/graphics/Color.java#Color.0sColorNameMap). Case-insensitive. | `#80FF8800`, `#0088FF`, `white`
 `{int}` | Integer number | `1`, `4`
-`{boolean}` | Logical value, used as a flag | `true`, `false`
+`{boolean}` | Logical value, used as a flag. Case-insensitive. | `true`, `false`
 `{gravity}` | One or more gravity flags identical to `android:gravity` | `top`, `end`, `left|center_vertical`
 `{string}` | A sequence of characters, usually used in labels.<br>When in layer declaration, string literal cannot have spaces, however a string with spaces can be assigned to a variable. | `1.618:1`, `Any string`
 
@@ -240,7 +241,7 @@ The syntax of variable declaration is:
 
 * `{@name}={value}` — for assigning a literal value
 * `{@name}={@other_variable}` — for assigning the value from other variable.  
-  In this case the value is copied, and the value of `{@other_variable}` can be changed with `{@name}` unaffected.
+  In this case the value is copied, and the value of `@other_variable` can be changed with `@name` unaffected.
 
 #### Rules
 
@@ -251,8 +252,8 @@ The syntax of variable declaration is:
 
 3. (Rhythm only) As described in [configuration sheet section](#configuration-sheet), all variables declared before the first layer or title are considered global variables and will be visible from all overlays. Variables declared within individual overlay blocks are local and will be visible in current overlay only.
 
-4. **All local variables must be declared before layer declarations.**  
-   Declaring new variables or changing variable values between layer declarations is unsupported.
+4. **All local variables must be declared before any layers.**  
+   Declaring new variables or changing variable values after at least one layer was declared is unsupported.
 
 5. Local variables can override global variables with the same name.  
    Additionally, local variables can be redefined as long as it all takes place before any layers:
@@ -261,7 +262,7 @@ The syntax of variable declaration is:
    @b=@a
    @a=20
    ```
-   — at this point @a=20, @b=10
+   — at this point `@a=20, @b=10`
 
 Once the variable is defined, you can use it instead of a layer argument’s value:
 ```
@@ -334,7 +335,7 @@ A single horizontal keyline whose distance from the top depends on the width of 
 Parameter | Description | Default
 --- | --- | ---
 `ratio` | Aspect ratio in form of two integer terms `{x}:{y}`, e.g. `16:9` | —
-`label` | Custom label to display, e.g. `1.618:1` for a `1618:1000` keyline. | Ratio value
+`text` | Custom text to display, e.g. `1.618:1` for a `1618:1000` keyline.<br>If not specified, the label will display `ratio` value. | Ratio value
 `thickness` | Keyline thickness | `2px`
 `color` | Keyline and label fill color | ![](http://actinarium.github.io/Rhythm/assets/ratio-color.png) #B03F51B5
 `text-color` | Label text color | ![](http://actinarium.github.io/Rhythm/assets/ratio-text-color.png) #C0FFFFFF
