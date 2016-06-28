@@ -365,7 +365,7 @@ A single horizontal keyline whose distance from the top depends on the width of 
 **Note:** at the moment it's an experimental feature, meaning its behavior, appearance, and parameters may change. As of now, the keyline label has is always 12dp high, 24dp wide, and has 10dp font that shrinks if not fitting.
 
 #### Usage
-**`ratio-keyline ratio={int}:{int}`**` label={string} color={color} text-color={color} thickness={dimen}`
+**`ratio-keyline ratio={int}:{int}`**` text={string} color={color} text-color={color} thickness={dimen}`
 
 Parameter | Description | Default
 --- | --- | ---
