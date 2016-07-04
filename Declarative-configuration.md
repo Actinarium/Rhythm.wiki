@@ -355,7 +355,7 @@ Parameter | Description | Default
 `thickness` | Keyline thickness, must be > 0 | `2px`
 `outside` | Specify this flag for the keyline to face away from the edge. <br> Simply writing `outside` is identical to `outside=true`. | `false`
 
-**Heads up!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
+**Important!** By default, keylines are drawn towards its `edge` regardless of thickness (e.g. a `distance=8dp from=left thickness=4dp` keyline will occupy the 4..8 dip rectangle), so that they touch the elements that need to be aligned. 
 If you need an outside-facing keyline, use `outside` flag.
 
 ## ratio-keyline
@@ -395,7 +395,7 @@ Parameter | Description | Default
 `no-clip` | Specify this flag to prevent clipping of child views. May be convenient for nesting several `inset`s with negative dimensions within one another. | `false` 
 `clip-only` | Specify this flag to prevent translating the `(0, 0)` coordinate and propagate the original bounds to child layers while clipping the result. <br> **Note:** use either `no-clip` or `clip-only`. | `false`
 
-**Heads up!** If `width` or `height` are specified, they take priority over inset dimensions.  
+**Important!** If `width` or `height` are specified, they take priority over inset dimensions.  
 If `width` and `right` are explicitly specified (even if `right` is `0`) and `left` is not, inset "floats" to the right, otherwise if `left` and `width` are present, `right` is ignored.  
 Same for height: if `height` and `bottom` are explicitly specified, `top` is determined from those, otherwise if `height` and `top` are present, `bottom` is ignored.
 
@@ -420,6 +420,57 @@ A layer group that divides provided bounds into equally wide areas (columns) and
 Parameter | Description | Default
 --- | --- | ---
 `count` | Number of columns to divide provided bounds into. Must be > 0 | —
+
+**Important!** The `columns` layer was introduced with simplicity and versatility in mind. It **does not** have a notion of margins and gutters itself — all it does is divides provided bounds equally into a number of areas and repeats the drawing in each. For example:
+
+<table>
+<tbody>
+<tr><td>
+<pre>
+columns count=3
+ inset left=0 width=8dp
+  fill color=magenta
+ inset right=0 width=8dp
+  fill color=cyan
+</pre>
+</td>
+<td>
+<img src="http://actinarium.github.io/Rhythm/assets/thumb-11.png" width="264" alt="Columns example" />
+</td>
+</tr>
+</tbody>
+</table>
+
+However, with this in mind it is easy to configure a [Responsive UI grid](https://material.google.com/layout/responsive-ui.html#responsive-ui-grid) overlay with required margins and gutters:
+
+<table>
+<tbody>
+<tr><td>
+<pre>
+@count=4
+@margin=8dp
+@gutter=8dp
+@minus_gutter=-8dp
+// Position the columns
+inset left=@margin right=@margin
+ inset left=@minus_gutter
+  // Draw each gutter
+  columns count=@count
+   inset left=0 width=@gutter
+    fill
+// And draw margins on the sides
+inset left=0 width=@margin
+ fill
+inset right=0 width=@margin
+ fill
+</pre>
+</td>
+<td>
+<img src="http://actinarium.github.io/Rhythm/assets/thumb-12.png" width="264" alt="Responsive UI grid example" />
+</td>
+</tr>
+</tbody>
+</table>
 
 ## dimensions-label
 
