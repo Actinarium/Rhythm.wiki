@@ -421,7 +421,7 @@ Parameter | Description | Default
 --- | --- | ---
 `count` | Number of columns to divide provided bounds into. Must be > 0 | —
 
-**Important!** The `columns` layer was introduced with simplicity and versatility in mind. It **does not** have a notion of margins and gutters itself — all it does is divides provided bounds equally into a number of areas and repeats the drawing in each. For example:
+**Important!** The `columns` layer was introduced with simplicity and versatility in mind. It **does not** have a notion of margins and gutters itself — all it does is dividing provided bounds equally into a number of areas and repeating the drawing in each. For example:
 
 <table>
 <tbody>
