@@ -4,9 +4,9 @@
 >
 > [Material Cue][mcue] is a standalone app that draws a system-wide overlay over all other apps. It is **super easy** to use and more flexible than similar apps. It is based on Rhythm and uses the same syntax for declaring custom overlays.
 
- | Rhythm | Material Cue
---- | --- | ---
-Summary | A library for Android that renders design overlay drawables | A standalone app that displays a system-wide design overlay over all other apps
+| | Rhythm | Material Cue |
+| --- | --- | --- |
+| Summary | A library for Android that renders design overlay drawables | A standalone app that displays a system-wide design overlay over all other apps
 Perfect for | <ul><li>Developers of UI component libraries to highlight their devotion to metrics (like I did [here](https://github.com/Actinarium/Aligned#aligned--))</li><li>App developers who want to verify their app design but need more flexibility than Material Cue offers</li></ul> | <ul><li>Developers, designers and testers willing to follow Material Design guidelines</li><li>Users who want to inspect other apps for conformance with Material Design metrics</li></ul>
 Works | Only in Android apps (Java or Kotlin) where you setup the library | Over ANY apps, including mobile websites and web apps, Unity games, apps and games built with other engines or NDK
 License & pricing | Open source ([Apache License 2.0][license]), free for any use | Proprietary, freemium (as of 0.9 — «Early support» with no paid features yet, offering a perpetual unlock for any pay-what-you-want option).<br />Based on Rhythm, so technically open core.
